@@ -245,3 +245,113 @@
     gap: 6px;
   }
 }
+/* Mobile Navigation */
+.menuButton {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .dashboard {
+    display: block;
+  }
+
+  .sidebar {
+    display: none;
+    width: 100%;
+    min-height: auto;
+    padding: 20px;
+    border-right: none;
+    border-bottom: 1px solid #E5EEF0;
+  }
+
+  .sidebarOpen {
+    display: block;
+  }
+
+  .menuButton {
+    display: block;
+    margin-bottom: 20px;
+    padding: 8px 12px;
+    background: white;
+    border: 1px solid #E5EEF0;
+    border-radius: 8px;
+    color: #17999C;
+    font-size: 22px;
+    cursor: pointer;
+  }
+
+  .logo {
+    margin-bottom: 25px;
+  }
+}
+/* Delete Slot Button */
+/* Delete Slot Button */
+/* Delete Slot Button */
+.deleteButton {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #17999C;
+  color:   white;;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.deleteButton:hover:not(:disabled) {
+  background: #117F82;
+}
+
+.deleteButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.formButtons {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.formButtons button {
+  flex: 0 0 auto;
+  padding: 12px 18px;
+  font-size: 14px;
+}
+.cancelButton {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #17999C;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.cancelButton:hover {
+  background: #117F82;
+}
+.slotForm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 18px;
+  background: #F8FAFB;
+  border: 1px solid #E5EEF0;
+  border-radius: 10px;
+}
+.slotItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 15px;
+  border: 1px solid #E5EEF0;
+  border-radius: 9px;
+  background: white;
+}
+.slotList {
+  display: grid;
+  gap: 15px;
+}

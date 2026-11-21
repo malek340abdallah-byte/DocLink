@@ -3,6 +3,13 @@
 
 import { useEffect, useState } from "react";
 import styles from "./clinic/clinic.module.css";
+type Slot = {
+  id: number;
+  date: string;
+  startTime: string;
+  endTime: string;
+  status: "available" | "booked" | "pending";
+};
 export default function ClinicDashboard() {
   const [displayedMonth, setDisplayedMonth] = useState(
     new Date(2026, 10, 1)
@@ -11,6 +18,35 @@ export default function ClinicDashboard() {
   const [selectedDate, setSelectedDate] = useState(
     new Date(2026, 10, 20)
   );
+  const [slots, setSlots] = useState<Slot[]>([
+  {
+    id: 1,
+    date: "2026-11-21",
+    startTime: "09:00",
+    endTime: "09:30",
+    status: "available",
+  },
+  {
+    id: 2,
+    date: "2026-11-21",
+    startTime: "09:30",
+    endTime: "10:00",
+    status: "booked",
+  },
+  {
+    id: 3,
+    date: "2026-11-21",
+    startTime: "10:00",
+    endTime: "10:30",
+    status: "pending",
+  },
+]);
+const [showSlotForm, setShowSlotForm] = useState(false);
+
+const [newSlotDate, setNewSlotDate] = useState("");
+const [newStartTime, setNewStartTime] = useState("");
+const [newEndTime, setNewEndTime] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
 
   // Set the actual current date after the page loads.
   useEffect(() => {
@@ -22,7 +58,49 @@ export default function ClinicDashboard() {
 
     setSelectedDate(today);
   }, []);
+  
+function addSlot() {
+  if (!newSlotDate || !newStartTime || !newEndTime) {
+    alert("Please fill in all fields.");
+    return;
+  }
 
+  if (newStartTime >= newEndTime) {
+    alert("End time must be after start time.");
+    return;
+  }
+
+  const newSlot: Slot = {
+    id: Date.now(),
+    date: newSlotDate,
+    startTime: newStartTime,
+    endTime: newEndTime,
+    status: "available",
+  };
+
+  setSlots([...slots, newSlot]);
+
+  setNewSlotDate("");
+  setNewStartTime("");
+  setNewEndTime("");
+  setShowSlotForm(false);
+}
+function deleteSlot(id: number) {
+  const slot = slots.find((slot) => slot.id === id);
+
+  if (!slot || slot.status !== "available") {
+    alert("Only available slots can be deleted.");
+    return;
+  }
+
+  const confirmed = window.confirm(
+    "Are you sure you want to delete this slot?"
+  );
+
+  if (confirmed) {
+    setSlots(slots.filter((slot) => slot.id !== id));
+  }
+}
   const year = displayedMonth.getFullYear();
   const month = displayedMonth.getMonth();
 
@@ -54,7 +132,11 @@ export default function ClinicDashboard() {
     <div className={styles.dashboard}>
 
       {/* Sidebar */}
-      <aside className={styles.sidebar}>
+      <aside
+       className={`${styles.sidebar} ${
+        menuOpen ? styles.sidebarOpen : ""
+        }`}
+>
         <div className={styles.logo}>
           <span className={styles.logoIcon}>+</span>
           DocLink
@@ -63,7 +145,7 @@ export default function ClinicDashboard() {
         <p className={styles.menuLabel}>MENU</p>
 
         <a
-          href="/clinic"
+          href="/"
           className={`${styles.navLink} ${styles.activeLink}`}
         >
           Dashboard
@@ -84,6 +166,14 @@ export default function ClinicDashboard() {
 
       {/* Main Content */}
       <main className={styles.main}>
+        <button
+          className={styles.menuButton}
+           onClick={() => setMenuOpen(!menuOpen)}
+           aria-label="Toggle navigation menu"
+          aria-expanded={menuOpen}
+>
+  ☰
+</button>
 
         {/* Header */}
         <header className={styles.header}>
@@ -180,9 +270,98 @@ export default function ClinicDashboard() {
             ))}
 
           </div>
+        
+        </section>
+
+        {/* Slot Management */}
+        <section className={styles.slotManagement}>
+
+          <div className={styles.slotHeader}>
+            <div>
+              <h2>Appointment Slot Management</h2>
+              <p>Manage your clinic's available time slots.</p>
+            </div>
+
+            <button
+              className={styles.addButton}
+              onClick={() => setShowSlotForm(!showSlotForm)}
+            >
+              + Add Slot
+            </button>
+          </div>
+
+          {/* Add Slot Form */}
+          {showSlotForm && (
+            <div className={styles.slotForm}>
+              <h3>Create New Slot</h3>
+
+              <label>Date</label>
+              <input
+                type="date"
+                value={newSlotDate}
+                onChange={(e) => setNewSlotDate(e.target.value)}
+              />
+
+              <label>Start Time</label>
+              <input
+                type="time"
+                value={newStartTime}
+                onChange={(e) => setNewStartTime(e.target.value)}
+              />
+
+              <label>End Time</label>
+              <input
+                type="time"
+                value={newEndTime}
+                onChange={(e) => setNewEndTime(e.target.value)}
+              />
+
+              <div className={styles.formButtons}>
+              <button className={styles.addButton} onClick={addSlot}>
+              Save Slot
+              </button>
+
+              <button
+                className={styles.cancelButton}
+                onClick={() => setShowSlotForm(false)}
+                  >
+                Cancel
+              </button>
+</div>
+            </div>
+          )}
+
+          {/* Slots List */}
+          <div className={styles.slotList}>
+            {slots.map((slot) => (
+              <div key={slot.id} className={styles.slotItem}>
+
+                <div className={styles.slotInfo}>
+                  <strong>{slot.date}</strong>
+                  <span>
+                    {slot.startTime} - {slot.endTime}
+                  </span>
+                </div>
+
+                <span className={`${styles.slotStatus} ${styles[slot.status]}`}>
+                  {slot.status}
+                </span>
+                <button
+                    className={styles.deleteButton}
+                    onClick={() => deleteSlot(slot.id)}
+                    disabled={slot.status !== "available"}
+                >
+                Delete
+                </button>
+
+              </div>
+            ))}
+          </div>
+
         </section>
 
       </main>
+
     </div>
   );
 }
