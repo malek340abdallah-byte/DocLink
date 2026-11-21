@@ -12,19 +12,10 @@ const footerSections = [
     ],
   },
   {
-    title: "For Patients",
+    title: "Patient care",
     links: [
-      { label: "Browse Doctors", href: "/doctors" },
-      { label: "Create an Account", href: "/register" },
-      { label: "Login", href: "/login" },
-    ],
-  },
-  {
-    title: "Support",
-    links: [
-      { label: "About Us", href: "/about" },
-      { label: "Contact Us", href: "/contact" },
-      { label: "Privacy Policy", href: "/privacy" },
+      { label: "Browse all doctors", href: "/doctors" },
+      { label: "Explore specialties", href: "/doctors" },
     ],
   },
 ];
@@ -34,7 +25,7 @@ export default function Footer() {
     <footer className="bg-foreground text-white">
       <div className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
 
-        <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-8 md:grid-cols-3">
 
           {/* Brand information */}
           <div className="col-span-2 md:col-span-1">

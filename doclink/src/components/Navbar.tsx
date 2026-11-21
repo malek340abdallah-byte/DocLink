@@ -7,7 +7,7 @@ import Link from "next/link";
 const navLinks = [
   { label: "Home", href: "/" },
   { label: "Find Doctors", href: "/doctors" },
-  { label: "About", href: "/about" },
+  { label: "How It Works", href: "/#how-it-works" },
 ];
 
 export default function Navbar() {
@@ -55,20 +55,13 @@ export default function Navbar() {
           ))}
         </div>
 
-        {/* Desktop authentication */}
+        {/* Patient journey entry point */}
         <div className="hidden items-center gap-4 md:flex">
           <Link
-            href="/login"
-            className="font-medium text-primary-dark"
-          >
-            Login
-          </Link>
-
-          <Link
-            href="/register"
+            href="/doctors"
             className="rounded-lg bg-primary-dark px-5 py-3 font-medium whitespace-nowrap text-white transition-colors hover:bg-primary-dark/90"
           >
-            Sign Up
+            Find a Doctor
           </Link>
         </div>
 
@@ -118,19 +111,11 @@ export default function Navbar() {
           ))}
 
           <Link
-            href="/login"
-            onClick={() => setIsOpen(false)}
-            className="rounded-lg px-3 py-3 font-medium text-primary-dark"
-          >
-            Login
-          </Link>
-
-          <Link
-            href="/register"
+            href="/doctors"
             onClick={() => setIsOpen(false)}
             className="rounded-lg bg-primary-dark px-4 py-3 text-center font-medium text-white"
           >
-            Sign Up
+            Find a Doctor
           </Link>
         </div>
       </div>
