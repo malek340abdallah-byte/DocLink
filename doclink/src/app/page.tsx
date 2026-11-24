@@ -10,6 +10,20 @@ type Slot = {
   endTime: string;
   status: "available" | "booked" | "pending";
 };
+type Appointment = {
+  id: string;
+  patientName: string;
+  doctorName: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  status:
+    | "CONFIRMED"
+    | "CHECKED_IN"
+    | "COMPLETED"
+    | "CANCELLED"
+    | "NO_SHOW";
+};
 export default function ClinicDashboard() {
   const [displayedMonth, setDisplayedMonth] = useState(
     new Date(2026, 10, 1)
@@ -41,16 +55,69 @@ export default function ClinicDashboard() {
     status: "pending",
   },
 ]);
+const [appointments, setAppointments] = useState<Appointment[]>([
+  {
+    id: "1",
+    patientName: "John Smith",
+    doctorName: "Dr. Ahmad",
+    date: "2026-11-25",
+    startTime: "09:00",
+    endTime: "09:30",
+    status: "CONFIRMED",
+  },
+  {
+    id: "2",
+    patientName: "Sarah Johnson",
+    doctorName: "Dr. Ahmad",
+    date: "2026-11-26",
+    startTime: "10:00",
+    endTime: "10:30",
+    status: "CHECKED_IN",
+  },
+  {
+    id: "3",
+    patientName: "Michael Brown",
+    doctorName: "Dr. Ahmad",
+    date: "2026-11-27",
+    startTime: "11:00",
+    endTime: "11:30",
+    status: "CANCELLED",
+  },
+  {
+    id: "4",
+    patientName: "Emma Wilson",
+    doctorName: "Dr. Ahmad",
+    date: "2026-11-28",
+    startTime: "12:00",
+    endTime: "12:30",
+    status: "COMPLETED",
+  },
+  {
+    id: "5",
+    patientName: "David Miller",
+    doctorName: "Dr. Ahmad",
+    date: "2026-11-29",
+    startTime: "14:00",
+    endTime: "14:30",
+    status: "NO_SHOW",
+  },
+]);
+const [appointmentView, setAppointmentView] = useState<
+  "upcoming" | "confirmed" | "canceled"
+>("upcoming");
+const [appointmentSearch, setAppointmentSearch] = useState("");
 const [showSlotForm, setShowSlotForm] = useState(false);
 
 const [newSlotDate, setNewSlotDate] = useState("");
 const [newStartTime, setNewStartTime] = useState("");
 const [newEndTime, setNewEndTime] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [currentDate, setCurrentDate] = useState<Date | null>(null);
 
   // Set the actual current date after the page loads.
   useEffect(() => {
     const today = new Date();
+    setCurrentDate(today);
 
     setDisplayedMonth(
       new Date(today.getFullYear(), today.getMonth(), 1)
@@ -101,6 +168,58 @@ function deleteSlot(id: number) {
     setSlots(slots.filter((slot) => slot.id !== id));
   }
 }
+const filteredAppointments = appointments.filter((appointment) => {
+  const matchesSearch =
+    appointment.patientName
+      .toLowerCase()
+      .includes(appointmentSearch.toLowerCase()) ||
+    appointment.doctorName
+      .toLowerCase()
+      .includes(appointmentSearch.toLowerCase());
+
+  if (!matchesSearch) {
+    return false;
+  }
+
+  if (appointmentView === "confirmed") {
+    return appointment.status === "CONFIRMED";
+  }
+
+  if (appointmentView === "canceled") {
+    return appointment.status === "CANCELLED";
+  }
+
+  const appointmentDate = new Date(
+    `${appointment.date}T${appointment.startTime}`
+  );
+
+  return (
+  currentDate !== null &&
+  appointmentDate >= currentDate &&
+  (appointment.status === "CONFIRMED" ||
+    appointment.status === "CHECKED_IN")
+);
+});
+const upcomingCount = appointments.filter((appointment) => {
+  const appointmentDate = new Date(
+    `${appointment.date}T${appointment.startTime}`
+  );
+
+  return (
+    currentDate !== null &&
+    appointmentDate >= currentDate &&
+    (appointment.status === "CONFIRMED" ||
+      appointment.status === "CHECKED_IN")
+  );
+}).length;
+
+const confirmedCount = appointments.filter(
+  (appointment) => appointment.status === "CONFIRMED"
+).length;
+
+const canceledCount = appointments.filter(
+  (appointment) => appointment.status === "CANCELLED"
+).length;
   const year = displayedMonth.getFullYear();
   const month = displayedMonth.getMonth();
 
@@ -327,7 +446,8 @@ function deleteSlot(id: number) {
                   >
                 Cancel
               </button>
-</div>
+              
+              </div>
             </div>
           )}
 
@@ -359,6 +479,102 @@ function deleteSlot(id: number) {
           </div>
 
         </section>
+
+{/* Appointment Management */}
+<section className={styles.appointmentManagement}>
+  <div className={styles.appointmentHeader}>
+    <div>
+      <h2>Appointment Management</h2>
+      <p>View and manage your clinic appointments.</p>
+    </div>
+  </div>
+  <div className={styles.appointmentSearch}>
+  <input
+    type="text"
+    placeholder="Search by patient or doctor name..."
+    value={appointmentSearch}
+    onChange={(e) => setAppointmentSearch(e.target.value)}
+  />
+</div>
+
+  {/* Appointment Views */}
+  <div className={styles.appointmentTabs}>
+    <button
+      className={
+        appointmentView === "upcoming"
+          ? styles.activeAppointmentTab
+          : ""
+      }
+      onClick={() => setAppointmentView("upcoming")}
+    >
+      Upcoming ({upcomingCount})
+    </button>
+
+    <button
+      className={
+        appointmentView === "confirmed"
+          ? styles.activeAppointmentTab
+          : ""
+      }
+      onClick={() => setAppointmentView("confirmed")}
+    >
+      Confirmed ({confirmedCount})
+    </button>
+
+    <button
+      className={
+        appointmentView === "canceled"
+          ? styles.activeAppointmentTab
+          : ""
+      }
+      onClick={() => setAppointmentView("canceled")}
+    >
+      Canceled ({canceledCount})
+    </button>
+  </div>
+
+  {/* Appointment List */}
+  <div className={styles.appointmentList}>
+    {filteredAppointments.length > 0 ? (
+      filteredAppointments.map((appointment) => (
+        <div
+          key={appointment.id}
+          className={styles.appointmentCard}
+        >
+          <div className={styles.appointmentDetails}>
+            <strong>{appointment.patientName}</strong>
+            <span>{appointment.doctorName}</span>
+            <span>
+              {new Date(
+                `${appointment.date}T00:00:00`
+              ).toLocaleDateString("en-US", {
+                month: "long",
+                day: "numeric",
+                year: "numeric",
+              })}
+            </span>
+            <span>
+              {appointment.startTime} - {appointment.endTime}
+            </span>
+          </div>
+
+          <span
+            className={`${styles.appointmentStatus} ${
+            styles[appointment.status.toLowerCase()]
+            }`}
+            >
+          {appointment.status.replace("_", " ")}
+          </span>
+        </div>
+      ))
+    ) : (
+      <p className={styles.emptyAppointments}>
+        No appointments found in this category.
+      </p>
+    )}
+  </div>
+</section>
+
 
       </main>
 
