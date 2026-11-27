@@ -38,6 +38,7 @@ model Clinic {
   availabilityExceptions AvailabilityException[]
   appointments           Appointment[]
   memberships            ClinicMembership[]
+  staffInvitations       ClinicStaffInvitation[]
 
   @@map("clinics")
 }
@@ -58,6 +59,24 @@ model ClinicMembership {
   @@unique([clinicId, authUserId], map: "clinic_memberships_clinic_id_auth_user_id_key")
   @@index([authUserId, status], map: "clinic_memberships_auth_user_id_status_idx")
   @@map("clinic_memberships")
+}
+
+model ClinicStaffInvitation {
+  id                  String    @id @default(uuid()) @db.Uuid
+  clinicId            String    @map("clinic_id") @db.Uuid
+  inviteeEmail        String    @map("invitee_email")
+  role                String
+  status              String    @default("PENDING")
+  invitedByAuthUserId String    @map("invited_by_auth_user_id") @db.Uuid
+  expiresAt           DateTime  @map("expires_at") @db.Timestamptz(3)
+  acceptedAt          DateTime? @map("accepted_at") @db.Timestamptz(3)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  clinic Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  @@index([clinicId, status])
+  @@index([inviteeEmail, status])
+  @@map("clinic_staff_invitations")
 }
 
 model DoctorClinicAssignment {
