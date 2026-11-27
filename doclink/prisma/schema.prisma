@@ -37,15 +37,34 @@ model Clinic {
   doctors                DoctorClinicAssignment[]
   availabilityExceptions AvailabilityException[]
   appointments           Appointment[]
+  memberships            ClinicMembership[]
 
   @@map("clinics")
+}
+
+model ClinicMembership {
+  id         String @id @default(uuid()) @db.Uuid
+  clinicId   String @map("clinic_id") @db.Uuid
+  authUserId String @map("auth_user_id") @db.Uuid
+
+  role   String
+  status String @default("INVITED")
+
+  createdAt  DateTime  @default(now()) @map("created_at")
+  acceptedAt DateTime? @map("accepted_at")
+
+  clinic Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  @@unique([clinicId, authUserId], map: "clinic_memberships_clinic_id_auth_user_id_key")
+  @@index([authUserId, status], map: "clinic_memberships_auth_user_id_status_idx")
+  @@map("clinic_memberships")
 }
 
 model DoctorClinicAssignment {
   id         String    @id @default(uuid()) @db.Uuid
   doctorId   String    @map("doctor_id") @db.Uuid
   clinicId   String    @map("clinic_id") @db.Uuid
-  status     String    @default("ACTIVE")
+  status     String    @default("PENDING")
   acceptedAt DateTime? @map("accepted_at")
 
   doctor            Doctor             @relation(fields: [doctorId], references: [id])
@@ -115,6 +134,7 @@ model Appointment {
 
   status           AppointmentStatus @default(CONFIRMED)
   bookingReference String            @unique @map("booking_reference")
+  idempotencyKey   String?           @map("idempotency_key") @db.Uuid
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -123,6 +143,7 @@ model Appointment {
   clinic  Clinic  @relation(fields: [clinicId], references: [id])
   patient Patient @relation(fields: [patientId], references: [id])
 
+  @@unique([patientId, idempotencyKey], map: "appointment_patient_idempotency_key_unique")
   @@index([doctorId, startsAt])
   @@index([clinicId, startsAt])
   @@index([patientId, startsAt])
