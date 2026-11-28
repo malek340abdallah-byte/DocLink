@@ -1,0 +1,357 @@
+
+.dashboard {
+  display: flex;
+  min-height: 100vh;
+  background: #F8FAFB;
+  color: #0E1724;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.sidebar {
+  width: 240px;
+  min-height: 100vh;
+  background: #ffffff;
+  border-right: 1px solid #E5EEF0;
+  padding: 28px 20px;
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: bold;
+  color: #17999C;
+  margin-bottom: 45px;
+}
+
+.logoIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-right: 8px;
+  border-radius: 9px;
+  background: #17999C;
+  color: white;
+}
+
+.menuLabel {
+  color: #8A999F;
+  font-size: 12px;
+  font-weight: bold;
+  margin-bottom: 15px;
+}
+
+.navLink {
+  display: block;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  color: #354854;
+  text-decoration: none;
+}
+
+.activeLink {
+  background: #EAF7F7;
+  color: #17999C;
+  font-weight: bold;
+}
+
+.main {
+  flex: 1;
+  padding: 35px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.header h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+}
+
+.subtitle {
+  color: #71818A;
+  margin: 0;
+}
+
+.addButton {
+  background: #17999C;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 18px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.statCard {
+  background: white;
+  border: 1px solid #E5EEF0;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.statCard p {
+  color: #71818A;
+  margin: 0 0 12px;
+}
+
+.statCard h2 {
+  font-size: 30px;
+  margin: 0;
+}
+
+@media (max-width: 800px) {
+  .sidebar {
+    width: 180px;
+  }
+
+  .main {
+    padding: 20px;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Calendar */
+.calendarSection {
+  margin-top: 30px;
+  background: #ffffff;
+  border: 1px solid #E5EEF0;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.calendarHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.calendarHeader h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.monthNavigation {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.monthNavigation button {
+  width: 35px;
+  height: 35px;
+  border: 1px solid #E5EEF0;
+  border-radius: 8px;
+  background: white;
+  color: #354854;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.monthNavigation button:hover {
+  background: #EAF7F7;
+  color: #17999C;
+}
+
+.monthNavigation span {
+  min-width: 140px;
+  text-align: center;
+  font-weight: bold;
+}
+
+.calendarGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+
+.weekday {
+  padding: 12px 0;
+  text-align: center;
+  color: #71818A;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.calendarDay {
+  min-height: 65px;
+  border: 1px solid #E5EEF0;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #354854;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.calendarDay:hover {
+  border-color: #17999C;
+  background: #EAF7F7;
+}
+
+.selectedDay {
+  background: #17999C;
+  border-color: #17999C;
+  color: white;
+  font-weight: bold;
+}
+
+.selectedDay:hover {
+  background: #117F82;
+  color: white;
+}
+
+.emptyDay {
+  min-height: 65px;
+}
+
+@media (max-width: 600px) {
+  .calendarSection {
+    padding: 12px;
+  }
+
+  .calendarGrid {
+    gap: 4px;
+  }
+
+  .calendarDay {
+    min-height: 45px;
+  }
+
+  .emptyDay {
+    min-height: 45px;
+  }
+
+  .weekday {
+    font-size: 11px;
+  }
+
+  .monthNavigation {
+    gap: 6px;
+  }
+}
+/* Mobile Navigation */
+.menuButton {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .dashboard {
+    display: block;
+  }
+
+  .sidebar {
+    display: none;
+    width: 100%;
+    min-height: auto;
+    padding: 20px;
+    border-right: none;
+    border-bottom: 1px solid #E5EEF0;
+  }
+
+  .sidebarOpen {
+    display: block;
+  }
+
+  .menuButton {
+    display: block;
+    margin-bottom: 20px;
+    padding: 8px 12px;
+    background: white;
+    border: 1px solid #E5EEF0;
+    border-radius: 8px;
+    color: #17999C;
+    font-size: 22px;
+    cursor: pointer;
+  }
+
+  .logo {
+    margin-bottom: 25px;
+  }
+}
+/* Delete Slot Button */
+/* Delete Slot Button */
+/* Delete Slot Button */
+.deleteButton {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #17999C;
+  color:   white;;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.deleteButton:hover:not(:disabled) {
+  background: #117F82;
+}
+
+.deleteButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.formButtons {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.formButtons button {
+  flex: 0 0 auto;
+  padding: 12px 18px;
+  font-size: 14px;
+}
+.cancelButton {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #17999C;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.cancelButton:hover {
+  background: #117F82;
+}
+.slotForm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 18px;
+  background: #F8FAFB;
+  border: 1px solid #E5EEF0;
+  border-radius: 10px;
+}
+.slotItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 15px;
+  border: 1px solid #E5EEF0;
+  border-radius: 9px;
+  background: white;
+}
+.slotList {
+  display: grid;
+  gap: 15px;
+}
