@@ -1,5 +1,7 @@
-# Booking service integration notes
+# Patient appointment services
 
-`mockBookingService.ts` is a browser-only prototype boundary. It validates the selected doctor and availability again at submission time, creates a clearly simulated reference, and stores confirmation-only fields in `sessionStorage`. Patient name, email, phone, and visit reason are not put in the URL or retained by the mock confirmation service.
+`appointmentsApi.ts` sends `POST /api/appointments` with only `doctorId`, `clinicId`, and `startsAt`. It sends a UUID in `Idempotency-Key` and reuses that key for retries of the same request. The server calculates `endsAt`. Same-origin requests include the browser session cookies for backend authentication.
 
-When a booking API is available, replace `createMockBooking` with a server-side call that accepts a doctor ID, appointment start time with an explicit clinic timezone (the sample clinics use `Asia/Beirut`), patient contact fields, and an optional visit reason. The server must recheck availability atomically and return a booking reference plus an authoritative status. Add an idempotency key so retries cannot create duplicate appointments. The confirmation route should then load only the returned reference from the server and distinguish pending requests from confirmed appointments.
+The doctor and availability screens are still sample data. They must be replaced with the confirmed doctor, clinic, consultation duration, and availability responses before booking can be enabled for patients. Do not add fabricated UUIDs or appointment records to those screens.
+
+`CancelAppointmentAction` sends `PATCH /api/appointments/{id}/cancel` without a body for an actual appointment supplied by its caller. It only renders for future `CONFIRMED` appointments. No patient appointment-list endpoint is currently confirmed, so the app does not fetch or fabricate appointments.
