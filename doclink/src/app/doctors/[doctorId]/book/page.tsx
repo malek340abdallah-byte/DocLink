@@ -48,8 +48,8 @@ async function BookingContent({
           </Link>
           <p className="mt-4 text-sm font-semibold text-primary-dark">DocLink appointment request</p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Review and confirm</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-secondary sm:text-base">Add your contact details to prepare a simulated appointment request.</p>
-          <p className="mt-3 text-xs font-medium text-secondary">Demo only · This does not create a real medical appointment.</p>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-secondary sm:text-base">Review the selected time. Booking is enabled only when the clinic provides verified details and live availability.</p>
+          <p className="mt-3 text-xs font-medium text-secondary">Sample profiles and generated times in this preview cannot create real appointments.</p>
         </div>
       </section>
 

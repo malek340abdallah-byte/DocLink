@@ -47,6 +47,36 @@ export function formatAppointmentTime(value: string): string {
   return `${displayHour}:${minute} ${suffix}`;
 }
 
+/** Converts the clinic's local wall time to an ISO instant without relying on the patient's device timezone. */
+export function clinicLocalTimeToIso(dateValue: string, timeValue: string, timeZone = "Asia/Beirut"): string | null {
+  const dateParts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateValue);
+  const timeParts = /^(\d{2}):(\d{2})$/.exec(timeValue);
+  if (!dateParts || !timeParts) return null;
+  const [, year, month, day] = dateParts;
+  const [, hour, minute] = timeParts;
+  const target = Date.UTC(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute));
+  if (!Number.isFinite(target)) return null;
+
+  const formatter = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+  });
+  let candidate = target;
+  try {
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const parts = Object.fromEntries(formatter.formatToParts(new Date(candidate)).map((part) => [part.type, part.value]));
+      const represented = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day), Number(parts.hour), Number(parts.minute), Number(parts.second));
+      candidate += target - represented;
+    }
+    const check = Object.fromEntries(formatter.formatToParts(new Date(candidate)).map((part) => [part.type, part.value]));
+    if (Number(check.year) !== Number(year) || Number(check.month) !== Number(month) || Number(check.day) !== Number(day) || Number(check.hour) !== Number(hour) || Number(check.minute) !== Number(minute)) return null;
+    return new Date(candidate).toISOString();
+  } catch {
+    return null;
+  }
+}
+
 function getDoctorOffset(doctorId: string): number {
   return Array.from(doctorId).reduce((total, character) => total + character.charCodeAt(0), 0) % slotTimes.length;
 }

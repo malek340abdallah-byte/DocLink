@@ -1,5 +1,8 @@
+import type { BookingContext } from "./appointment";
+
 export type Doctor = {
   id: string;
+  bookingContext?: BookingContext;
   fullName: string;
   specialtyId: string;
   clinicName: string;
