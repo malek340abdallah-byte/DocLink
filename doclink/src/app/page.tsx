@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import styles from "./clinic/clinic.module.css";
 type Slot = {
   id: number;
@@ -24,14 +25,38 @@ type Appointment = {
     | "CANCELLED"
     | "NO_SHOW";
 };
-export default function ClinicDashboard() {
-  const [displayedMonth, setDisplayedMonth] = useState(
-    new Date(2026, 10, 1)
-  );
+const subscribe = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
-  const [selectedDate, setSelectedDate] = useState(
-    new Date(2026, 10, 20)
-  );
+const INITIAL_DISPLAYED_MONTH = new Date(2026, 10, 1);
+const INITIAL_SELECTED_DATE = new Date(2026, 10, 20);
+export default function ClinicDashboard() {
+  const isClient = useSyncExternalStore(
+  subscribe,
+  getClientSnapshot,
+  getServerSnapshot
+);
+
+const currentDate = useMemo(
+  () => (isClient ? new Date() : null),
+  [isClient]
+);
+
+const [displayedMonthState, setDisplayedMonth] =
+  useState<Date | null>(null);
+
+const displayedMonth =
+  displayedMonthState ??
+  (currentDate
+    ? new Date(currentDate.getFullYear(), currentDate.getMonth(), 1)
+    : INITIAL_DISPLAYED_MONTH);
+
+const [selectedDateState, setSelectedDate] =
+  useState<Date | null>(null);
+
+const selectedDate =
+  selectedDateState ?? currentDate ?? INITIAL_SELECTED_DATE;
   const [slots, setSlots] = useState<Slot[]>([
   {
     id: 1,
@@ -112,19 +137,7 @@ const [newSlotDate, setNewSlotDate] = useState("");
 const [newStartTime, setNewStartTime] = useState("");
 const [newEndTime, setNewEndTime] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
-  const [currentDate, setCurrentDate] = useState<Date | null>(null);
-
-  // Set the actual current date after the page loads.
-  useEffect(() => {
-    const today = new Date();
-    setCurrentDate(today);
-
-    setDisplayedMonth(
-      new Date(today.getFullYear(), today.getMonth(), 1)
-    );
-
-    setSelectedDate(today);
-  }, []);
+ 
   
 function addSlot() {
   if (!newSlotDate || !newStartTime || !newEndTime) {
@@ -263,12 +276,12 @@ const canceledCount = appointments.filter(
 
         <p className={styles.menuLabel}>MENU</p>
 
-        <a
-          href="/"
-          className={`${styles.navLink} ${styles.activeLink}`}
-        >
-          Dashboard
-        </a>
+        <Link
+  href="/"
+  className={`${styles.navLink} ${styles.activeLink}`}
+>
+  Dashboard
+</Link>
 
         <a href="#" className={styles.navLink}>
           Appointments
@@ -398,7 +411,7 @@ const canceledCount = appointments.filter(
           <div className={styles.slotHeader}>
             <div>
               <h2>Appointment Slot Management</h2>
-              <p>Manage your clinic's available time slots.</p>
+              <p>Manage your clinic&apos;s available time slots.</p>
             </div>
 
             <button

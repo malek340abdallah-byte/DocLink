@@ -1,0 +1,178 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Doctor {
+  id                  String   @id @default(uuid()) @db.Uuid
+  authUserId          String   @unique @map("auth_user_id") @db.Uuid
+  fullName            String   @map("full_name")
+  specialty           String
+  consultationMinutes Int      @default(20) @map("consultation_minutes")
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  clinics                DoctorClinicAssignment[]
+  availabilityExceptions AvailabilityException[]
+  appointments           Appointment[]
+
+  @@map("doctors")
+}
+
+model Clinic {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  address   String?
+  timezone  String   @default("Asia/Beirut")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  doctors                DoctorClinicAssignment[]
+  availabilityExceptions AvailabilityException[]
+  appointments           Appointment[]
+  memberships            ClinicMembership[]
+  staffInvitations       ClinicStaffInvitation[]
+
+  @@map("clinics")
+}
+
+model ClinicMembership {
+  id         String @id @default(uuid()) @db.Uuid
+  clinicId   String @map("clinic_id") @db.Uuid
+  authUserId String @map("auth_user_id") @db.Uuid
+
+  role   String
+  status String @default("INVITED")
+
+  createdAt  DateTime  @default(now()) @map("created_at")
+  acceptedAt DateTime? @map("accepted_at")
+
+  clinic Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  @@unique([clinicId, authUserId], map: "clinic_memberships_clinic_id_auth_user_id_key")
+  @@index([authUserId, status], map: "clinic_memberships_auth_user_id_status_idx")
+  @@map("clinic_memberships")
+}
+
+model ClinicStaffInvitation {
+  id                  String    @id @default(uuid()) @db.Uuid
+  clinicId            String    @map("clinic_id") @db.Uuid
+  inviteeEmail        String    @map("invitee_email")
+  role                String
+  status              String    @default("PENDING")
+  invitedByAuthUserId String    @map("invited_by_auth_user_id") @db.Uuid
+  expiresAt           DateTime  @map("expires_at") @db.Timestamptz(3)
+  acceptedAt          DateTime? @map("accepted_at") @db.Timestamptz(3)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  clinic Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  @@index([clinicId, status])
+  @@index([inviteeEmail, status])
+  @@map("clinic_staff_invitations")
+}
+
+model DoctorClinicAssignment {
+  id         String    @id @default(uuid()) @db.Uuid
+  doctorId   String    @map("doctor_id") @db.Uuid
+  clinicId   String    @map("clinic_id") @db.Uuid
+  status     String    @default("PENDING")
+  acceptedAt DateTime? @map("accepted_at")
+
+  doctor            Doctor             @relation(fields: [doctorId], references: [id])
+  clinic            Clinic             @relation(fields: [clinicId], references: [id])
+  availabilityRules AvailabilityRule[]
+
+  @@unique([doctorId, clinicId])
+  @@map("doctor_clinic_assignments")
+}
+
+model Patient {
+  id           String        @id @default(uuid()) @db.Uuid
+  authUserId   String?       @unique @map("auth_user_id") @db.Uuid
+  fullName     String        @map("full_name")
+  email        String
+  phone        String?
+  createdAt    DateTime      @default(now()) @map("created_at")
+  appointments Appointment[]
+
+  @@map("patients")
+}
+
+model AvailabilityRule {
+  id           String @id @default(uuid()) @db.Uuid
+  assignmentId String @map("assignment_id") @db.Uuid
+
+  weekday        Int
+  startLocalTime DateTime @map("start_local_time") @db.Time(0)
+  endLocalTime   DateTime @map("end_local_time") @db.Time(0)
+
+  effectiveFrom  DateTime? @map("effective_from") @db.Date
+  effectiveUntil DateTime? @map("effective_until") @db.Date
+
+  assignment DoctorClinicAssignment @relation(fields: [assignmentId], references: [id])
+
+  @@index([assignmentId, weekday])
+  @@map("availability_rules")
+}
+
+model AvailabilityException {
+  id       String  @id @default(uuid()) @db.Uuid
+  doctorId String  @map("doctor_id") @db.Uuid
+  clinicId String? @map("clinic_id") @db.Uuid
+
+  startsAt DateTime @map("starts_at") @db.Timestamptz(3)
+  endsAt   DateTime @map("ends_at") @db.Timestamptz(3)
+
+  reason    String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  doctor Doctor  @relation(fields: [doctorId], references: [id])
+  clinic Clinic? @relation(fields: [clinicId], references: [id])
+
+  @@index([doctorId, startsAt, endsAt])
+  @@map("availability_exceptions")
+}
+
+model Appointment {
+  id String @id @default(uuid()) @db.Uuid
+
+  doctorId  String @map("doctor_id") @db.Uuid
+  clinicId  String @map("clinic_id") @db.Uuid
+  patientId String @map("patient_id") @db.Uuid
+
+  startsAt DateTime @map("starts_at") @db.Timestamptz(3)
+  endsAt   DateTime @map("ends_at") @db.Timestamptz(3)
+
+  status           AppointmentStatus @default(CONFIRMED)
+  bookingReference String            @unique @map("booking_reference")
+  idempotencyKey   String?           @map("idempotency_key") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  doctor  Doctor  @relation(fields: [doctorId], references: [id])
+  clinic  Clinic  @relation(fields: [clinicId], references: [id])
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  @@unique([patientId, idempotencyKey], map: "appointment_patient_idempotency_key_unique")
+  @@index([doctorId, startsAt])
+  @@index([clinicId, startsAt])
+  @@index([patientId, startsAt])
+  @@map("appointments")
+}
+
+enum AppointmentStatus {
+  CONFIRMED
+  CHECKED_IN
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
