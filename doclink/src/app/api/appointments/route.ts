@@ -20,7 +20,8 @@ const bookingSchema = z.object({
 class BookingRequestError extends Error {
   constructor(
     public readonly statusCode: number,
-    message: string
+    message: string,
+    public readonly code?: "CLINIC_NOT_PUBLISHED"
   ) {
     super(message);
   }
@@ -183,6 +184,30 @@ export async function POST(request: Request) {
             );
           }
 
+          // Keep publication stable until the booking transaction finishes.
+          const [clinic] = await tx.$queryRaw<
+            Array<{ isPublished: boolean }>
+          >`
+            SELECT is_published AS "isPublished"
+            FROM public.clinics
+            WHERE id = ${clinicId}::uuid
+            FOR SHARE
+          `;
+
+          if (!clinic) {
+            throw new SlotNotAvailableError(
+              "Doctor is not bookable at this clinic"
+            );
+          }
+
+          if (!clinic.isPublished) {
+            throw new BookingRequestError(
+              409,
+              "Clinic is not published",
+              "CLINIC_NOT_PUBLISHED"
+            );
+          }
+
           const doctor = await tx.doctor.findUnique({
             where: { id: doctorId },
             select: { consultationMinutes: true },
@@ -262,7 +287,7 @@ export async function POST(request: Request) {
   } catch (error) {
     if (error instanceof BookingRequestError) {
       return NextResponse.json(
-        { error: error.message },
+        { error: error.message, code: error.code },
         { status: error.statusCode }
       );
     }

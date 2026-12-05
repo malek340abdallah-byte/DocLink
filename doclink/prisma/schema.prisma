@@ -28,11 +28,12 @@ model Doctor {
 }
 
 model Clinic {
-  id        String   @id @default(uuid()) @db.Uuid
-  name      String
-  address   String?
-  timezone  String   @default("Asia/Beirut")
-  createdAt DateTime @default(now()) @map("created_at")
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String
+  address     String?
+  timezone    String   @default("Asia/Beirut")
+  isPublished Boolean  @default(false) @map("is_published")
+  createdAt   DateTime @default(now()) @map("created_at")
 
   doctors                DoctorClinicAssignment[]
   availabilityExceptions AvailabilityException[]
