@@ -317,15 +317,64 @@
   padding: 12px 18px;
   font-size: 14px;
 }
-.cancelButton {
-  padding: 12px 18px;
-  border: none;
+.actionButton {
+  padding: 10px 16px;
+  border: 1px solid transparent;
   border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.appointmentActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.actionButton:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.actionButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.checkInButton {
   background: #17999C;
   color: white;
-  font-size: 14px;
-  font-weight: bold;
-  cursor: pointer;
+}
+
+.checkInButton:hover:not(:disabled) {
+  background: #117d80;
+}
+
+.completeButton {
+  background: #16845b;
+  color: white;
+}
+
+.completeButton:hover:not(:disabled) {
+  background: #116b49;
+}
+
+.cancelButton {
+  background: #fff1f0;
+  color: #c0392b;
+  border-color: #f2c5c1;
+}
+
+.cancelButton:hover:not(:disabled) {
+  background: #ffe1de;
+}
+
+.noShowButton {
+  background: #f1f3f5;
+  color: #495057;
+  border-color: #d9dee3;
 }
 
 .cancelButton:hover {
@@ -510,4 +559,72 @@
 
 .appointmentSearch input::placeholder {
   color: #aaa;
+}
+
+/* Appointment Filters */
+
+.appointmentFilters {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.filterGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.filterGroup label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #444;
+}
+
+.filterGroup input,
+.filterGroup select {
+  min-width: 170px;
+  padding: 11px 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: white;
+  color: #333;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.filterGroup input:focus,
+.filterGroup select:focus {
+  border-color: #17999c;
+}
+
+.clearFiltersButton {
+  padding: 11px 16px;
+  border: 1px solid #17999c;
+  border-radius: 8px;
+  background: white;
+  color: #17999c;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.clearFiltersButton:hover {
+  background: #17999c;
+  color: white;
+}
+
+@media (max-width: 600px) {
+  .appointmentFilters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filterGroup input,
+  .filterGroup select {
+    width: 100%;
+  }
 }
